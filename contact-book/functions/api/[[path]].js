@@ -6,7 +6,7 @@ export async function onRequest({request,env}) {
  const admin=()=>request.headers.get("X-Admin-Password")===env.ADMIN_PASSWORD&&!!env.ADMIN_PASSWORD;
  const body=async()=>{try{return await request.json()}catch{return null}};
  const normPhone=s=>String(s||"").split(/[,;|/]+/).map(x=>{let d=x.replace(/\D/g,"");if(d.length===12&&d.startsWith("91"))d=d.slice(2);if(d.length===11&&d.startsWith("0"))d=d.slice(1);return d.length>=10?d:null}).filter(Boolean);
- const keys=c=>[...(c.gst?[ "GST:"+String(c.gst).toUpperCase().replace(/[^A-Z0-9]/g,"")]:[]),...normPhone(c.phone).map(x=>"PHONE:"+x)];
+ const keys=c=>[...(c.gst?[ "GST:"+String(c.gst).toUpperCase().replace(/[^A-Z0-9]/g,"")]:[]),...normPhone(c.phone).map(x=>"PHONE:"+x),...(c.name&&c.address?["NAMEADDR:"+[c.name,c.address].map(x=>String(x).toLowerCase().replace(/[^a-z0-9]/g,"")).join("|")]:[])];
  const duplicate=async(c,ignore)=>{for(const k of keys(c)){const row=await db.prepare("SELECT contact_id FROM contact_keys WHERE key=?").bind(k).first();if(row&&row.contact_id!==ignore)return k.startsWith("GST:")?"GST number already exists.":"Mobile number already exists: "+k.slice(6);}return null;};
  const safe=c=>({id:c.id,name:c.name,type:c.type,category:c.category||"",gst:c.gst||"",person:c.person||"",phone:c.phone||"",email:c.email||"",address:c.address||""});
  if(path==="/login"&&request.method==="POST"){const b=await body();return b?.password&&b.password===env.ADMIN_PASSWORD?reply({ok:true}):reply({error:"Incorrect admin password."},401);}
