@@ -1,0 +1,85 @@
+name: Deploy DTS Contact Book (Free Cloudflare)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - contact-book-free-cloudflare
+    paths:
+      - "contact-book/**"
+      - ".github/workflows/deploy-contact-book.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Wrangler
+        run: npm install --global wrangler
+
+      - name: Ensure D1 database exists
+        id: d1
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$CF_API_TOKEN"
+          test -n "$CF_ACCOUNT_ID"
+          response=$(curl -fsS -H "Authorization: Bearer $CF_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/d1/database")
+          db_id=$(printf '%s' "$response" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);if(!j.success)process.exit(2);const d=(j.result||[]).find(x=>x.name==="dts-contact-book");if(d)process.stdout.write(d.uuid);});')
+          if [ -z "$db_id" ]; then
+            created=$(curl -fsS -X POST "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/d1/database" -H "Authorization: Bearer $CF_API_TOKEN" -H "Content-Type: application/json" --data '{"name":"dts-contact-book"}')
+            db_id=$(printf '%s' "$created" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);if(!j.success){console.error(JSON.stringify(j.errors));process.exit(2)}process.stdout.write(j.result.uuid);});')
+          fi
+          echo "database_id=$db_id" >> "$GITHUB_OUTPUT"
+
+      - name: Configure Pages project and D1 binding
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          D1_DATABASE_ID: ${{ steps.d1.outputs.database_id }}
+        run: |
+          set -euo pipefail
+          cat > contact-book/wrangler.toml <<EOF
+          name = "dts-contact-book"
+          compatibility_date = "2026-12-21"
+          pages_build_output_dir = "."
+          [[d1_databases]]
+          binding = "DB"
+          database_name = "dts-contact-book"
+          database_id = "$D1_DATABASE_ID"
+          EOF
+          npx wrangler pages project create dts-contact-book --production-branch contact-book-free-cloudflare || true
+
+      - name: Apply database schema
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler d1 execute dts-contact-book --remote --file=contact-book/schema.sql
+
+      - name: Set admin password
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ADMIN_PASSWORD: ${{ secrets.DTS_CONTACT_ADMIN_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$ADMIN_PASSWORD"
+          printf '%s' "$ADMIN_PASSWORD" | npx wrangler pages secret put ADMIN_PASSWORD --project-name dts-contact-book
+
+      - name: Deploy public and admin pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler pages deploy contact-book --project-name dts-contact-book --branch contact-book-free-cloudflare
