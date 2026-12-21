@@ -74,11 +74,9 @@ export async function onRequest({request, env}) {
 
   if (path === "/login" && request.method === "POST") {
     const body = await readBody();
-    return body?.password && isAdmin() === false && body.password === env.ADMIN_PASSWORD
+    return body?.password && Boolean(env.ADMIN_PASSWORD) && body.password === env.ADMIN_PASSWORD
       ? reply({ ok: true })
-      : (body?.password === env.ADMIN_PASSWORD && Boolean(env.ADMIN_PASSWORD)
-        ? reply({ ok: true })
-        : reply({ error: "Incorrect admin password." }, 401));
+      : reply({ error: "Incorrect admin password." }, 401);
   }
 
   if (path === "/contacts" && request.method === "GET") {
