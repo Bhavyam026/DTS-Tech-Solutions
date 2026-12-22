@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Offline Vendor & Customer Contact Dashboard</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Arial, sans-serif; }
+    body { background: #f3f5f9; color: #1f2937; padding: 20px; }
+    .container { max-width: 1400px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+    header h1 { font-size: 22px; color: #111827; }
+    header p { font-size: 13px; color: #6b7280; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .card { background: #fff; padding: 14px 16px; border-radius: 10px; border: 1px solid #e5e7eb; }
+    .card .label { font-size: 12px; color: #6b7280; margin-bottom: 4px; }
+    .card .value { font-size: 24px; font-weight: 700; color: #111827; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; background: #fff; padding: 12px; border-radius: 10px; border: 1px solid #e5e7eb; }
+    .toolbar input, .toolbar select { padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; outline: none; }
+    .toolbar input { flex: 1; min-width: 220px; }
+    button { padding: 8px 14px; border: none; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-secondary { background: #e5e7eb; color: #111827; }
+    .btn-danger { background: #dc2626; color: #fff; padding: 4px 8px; font-size: 12px; }
+    .btn-edit { background: #f59e0b; color: #fff; padding: 4px 8px; font-size: 12px; margin-right: 4px; }
+    .table-wrap { background: #fff; border-radius: 10px; border: 1px solid #e5e7eb; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    thead { background: #1e293b; color: #fff; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+    tbody tr:hover { background: #f8fafc; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+    .badge-supplier { background: #dbeafe; color: #1e40af; }
+    .badge-customer { background: #dcfce7; color: #166534; }
+    a { color: #2563eb; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+    .modal { background: #fff; width: 100%; max-width: 560px; border-radius: 10px; padding: 20px; }
+    .modal h2 { font-size: 18px; margin-bottom: 12px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-grid .full { grid-column: 1 / -1; }
+    .form-grid label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 3px; color: #374151; }
+    .form-grid input, .form-grid select, .form-grid textarea { width: 100%; padding: 7px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>Customer & Supplier Contact Book</h1>
+      <p>Online shared contact book • Public view • Admin-only editing</p>
+    </div>
+    <div>
+      <button id="loginBtn" class="btn-secondary" onclick="adminLogin()">Admin Login</button><button id="logoutBtn" class="btn-secondary" style="display:none" onclick="adminLogout()">Logout</button><button id="addBtn" class="btn-primary" style="display:none" onclick="openModal()">+ Add New Contact</button>
+      <button class="btn-success" onclick="exportCSV()">Export Excel (CSV)</button>
+      <button id="resetBtn" class="btn-secondary" style="display:none" onclick="resetDefault()">Reset Sheet Data</button>
+    </div>
+  </header>
+
+  <div class="stats">
+    <div class="card"><div class="label">Total Contacts</div><div class="value" id="statTotal">0</div></div>
+    <div class="card"><div class="label">Suppliers</div><div class="value" id="statSuppliers">0</div></div>
+    <div class="card"><div class="label">Customers</div><div class="value" id="statCustomers">0</div></div>
+    <div class="card"><div class="label">With GST Number</div><div class="value" id="statGst">0</div></div>
+  </div>
+
+  <div class="toolbar">
+    <input type="text" id="searchInput" placeholder="Search by Name, GST, Phone, Item/Category, Email or Address..." oninput="render()" />
+    <select id="typeFilter" onchange="render()">
+      <option value="ALL">All Types</option>
+      <option value="Supplier">Suppliers Only</option>
+      <option value="Customer">Customers Only</option>
+    </select>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Company Name</th>
+          <th>Type</th>
+          <th>Category / Items</th>
+          <th>GST Number</th>
+          <th>Contact Person</th>
+          <th>Phone Details</th>
+          <th>Email ID</th>
+          <th>Address</th>
+          <th id="actionHead" style="display:none">Action</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h2 id="modalTitle">Add New Contact</h2>
+    <input type="hidden" id="editIndex" value="-1" />
+    <div class="form-grid">
+      <div class="full"><label>Company / Name *</label><input type="text" id="fName" /></div>
+      <div>
+        <label>Type</label>
+        <select id="fType"><option value="Supplier">Supplier</option><option value="Customer">Customer</option></select>
+      </div>
+      <div><label>Category / Items (Fields)</label><input type="text" id="fCategory" placeholder="e.g. Electrical Material" /></div>
+      <div><label>GST Number</label><input type="text" id="fGst" placeholder="27XXXXX..." /></div>
+      <div><label>Contact Person</label><input type="text" id="fPerson" /></div>
+      <div class="full"><label>Phone / Mobile Details</label><input type="text" id="fPhone" /></div>
+      <div class="full"><label>Email ID</label><input type="email" id="fEmail" placeholder="name@company.com" /></div>
+      <div class="full"><label>Address</label><textarea id="fAddress" rows="2"></textarea></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveContact()">Save Contact</button>
+    </div>
+  </div>
+</div>
+
+<script>
+
+const INITIAL_DATA = [
+  { name: "ABS COMPUTER SERVICE", gst: "27AKHPG5861E1Z6", address: "Rafikawala Patel Chawl, S.V. Road, Near Bhaskar Chowk Daruwala Compound, Malad West, Mumbai", type: "Supplier", category: "IT Assets", person: "", phone: "9869712053", email: "abscomputerservice@yahoo.com" },
+  { name: "APPLE AUTOMATION AND SENSORS", gst: "27ACRPG0717F1Z", address: "12/13 PARTH, Ganesh Peth Lane, Near Plaza Cinema, Near Shivaji Park Post Office, Dadar West, Maharashtra - 400028", type: "Supplier", category: "Electrical Sensor", person: "", phone: "08045802181, 9699092002", email: "" },
+  { name: "ASHOK TRADES", gst: "27AFNPP4997H1Z", address: "Ashok Traders, 202 Kapadia Chambers, 599 J.S.S. Road, Mumbai 400002", type: "Supplier", category: "Telephone Supplier", person: "Jigar Joshi", phone: "7039020954, Ph. 22084422, 22094526, 22002248", email: "latapoddar@ashoktraders.com" },
+  { name: "AWADH OXYGEN PVT LTD", gst: "27AADCA3694G1Z", address: "Plot No. J-77/1, M.I.D.C. Industrial Area, Tarapur, Taluka Palghar, Boisar, Thane, Maharashtra - 401506", type: "Supplier", category: "Industrial Gas", person: "", phone: "02525-270843, 02525-277683", email: "" },
+  { name: "BOMBAY EARTHING HOUSE", gst: "", address: "141/143, Sai Bhuvan, Near Bank of India, Shamaldas Gandhi Marg, Lohar Chawl, Kalbadevi, Mumbai-400004", type: "Supplier", category: "Earthing Cable", person: "", phone: "91 2247133908, 9821822522, 8828074...", email: "bombayearthing@gmail.com" },
+  { name: "BURHANI HARDWARE", gst: "27AACFB7993H1Z", address: "Shop No. 12/24, Shroff Trade Center, Navapur Road, Opp. Ameya Park, Boisar, Palghar, Maharashtra - 401501", type: "Supplier", category: "Electrical Material", person: "", phone: "97650 69552, 93717 51516, 9673...", email: "" },
+  { name: "CLICKTECH RETAIL PVT LTD", gst: "27AAJCC9783E1Z7", address: "", type: "Supplier", category: "", person: "", phone: "", email: "" },
+  { name: "COCOBLU RETAIL LTD", gst: "24AAJCC8517E1ZR", address: "", type: "Supplier", category: "", person: "", phone: "", email: "" },
+  { name: "DC INFOTECH COMMUNICATION", gst: "27AAHCD0448A1Z", address: "Unit No. 2, Est Lajja Compound Aristocrate, opp. Madhu Industrial Estate, Mogra Pada, Andheri East, Mumbai, Maharashtra 400069", type: "Supplier", category: "Networking", person: "Anand Sharma", phone: "+918850390411, 022-28329000, 9001", email: "" },
+  { name: "DIGIMRO DISTRIBUTION INDIA P", gst: "06AAJCD4178J1Z5", address: "5th Floor, Plot No. 18, Sector 44, Gurugram, PIN - 122003, Haryana, India", type: "Supplier", category: "PTZ Cameras CCTV Supplier", person: "", phone: "7678615745", email: "" },
+  { name: "DIGIMRO DISTRIBUTION PVT LTD", gst: "06AAJCD4178J1ZC", address: "", type: "Supplier", category: "", person: "", phone: "", email: "" },
+  { name: "GAUTAM ELECTRICALS", gst: "27AGWPC9361L1Z", address: "Gautam Electricals, Shop No. 07, Mahavir Shrushti Building, Navapur Road, Boisar (West)-401501", type: "Supplier", category: "Electrical Material", person: "", phone: "9890335424, 9049836389", email: "" },
+  { name: "GHANSHYAM STEEL ENTERPRISES", gst: "27ADHPT0563D1ZL", address: "A/404, Premkunj, Chandan Park Complex, Navroji Lane, Ghatkopar West, Mumbai, Maharashtra - 400086, India", type: "Supplier", category: "Hardware Material", person: "Jatish Tanna", phone: "9987019328", email: "" },
+  { name: "IR FOCUS CCTV", gst: "27APCPR142781Z", address: "IR FOCUS CCTV Flat No: Plot No. 35- Shop No. 1 Kartar MANSION Tribhuvan Road Hotel Sahara Grant Road East Mumbai", type: "Supplier", category: "CCTV Supplier", person: "", phone: "", email: "" },
+  { name: "JALARAM INSULATION TRADING", gst: "27AATFJ0177G1Z", address: "Plot No. G/70-3, Near Mukunt Tank, MIDC, Tarapur, Boisar, Dist. Thane, Maharashtra-401506", type: "Supplier", category: "Hardware Material", person: "", phone: "09662662990, 07600588054", email: "" },
+  { name: "KRISHNA SECURITY SOLUTION", gst: "27ANHPL4044R1ZF", address: "KRISHNA SECURITY SOLUTION 1st Floor, 108, Valencia Paradise Chunam Lane, Lamingtone Rd, Mumbai", type: "Supplier", category: "CCTV Supplier", person: "P. Kumar", phone: "84518 72037, 002-35648194", email: "" },
+  { name: "M.G. CABLE INDUSTRIES", gst: "07BDNPB2446J1Z", address: "3/5, MG House, Takwadi, Opp Rahul Xerox, Near Kalbadevi Signal, Lohar Chawl, Mumbai-400002", type: "Supplier", category: "Earthing Cable", person: "Madan Bishnoi", phone: "022-9324463231, 9699547310", email: "" },
+  { name: "M.R.E. Power Tech Pvt. Ltd", gst: "27AAICM1768L1Z", address: "M.R.E Power Tech Pvt Ltd. Jogani Industrial Complex, Unit No 226, Bldg No 6, 2nd Floor, Sion Chembur Road, Mumbai", type: "Supplier", category: "Electrical Power Supply", person: "Nitin Gupta", phone: "09820684734, 91 22 65751449, 022-65057617", email: "" },
+  { name: "M/s SHREYASH RETAIL PVT LTD", gst: "27AAXCS0655F1ZY", address: "", type: "Supplier", category: "", person: "", phone: "", email: "" },
+  { name: "NIDHI ELECTRICALS", gst: "27ELTPR3732Q2Z", address: "Shop No. 4, Gorund Floor, 151, Tawawala Building, Lohar Chawl, Mumbai - 400002", type: "Supplier", category: "Electrical Material", person: "Prvain Bhai", phone: "91 6360240073", email: "" },
+  { name: "NIRAV INFOWAY PVT LTD", gst: "27AAFCN4996E1Z3", address: "Shop No:-11, 1st Floor, Yashwant Plaza, Navapur Road, Boisar, Tal-Dist - Palghar", type: "Supplier", category: "Networking", person: "", phone: "7030893311, 9158255663", email: "" },
+  { name: "NYLON ELECTRIC CORPORATION", gst: "", address: "183/185, Manhar Building, Loharchawl, Mumbai- 400002", type: "Supplier", category: "", person: "", phone: "022 69333963, 69333959, 986...", email: "" },
+  { name: "OMKARESHWAR ENGINEERING", gst: "27AAHFO0952E1ZE", address: "1st Floor, A-23, Green Field Tower CHSL, Jogeshwari Vikhroli Link Road, Andheri East Mumbai, Maharashtra, 400093", type: "Supplier", category: "Electrical Material", person: "Omkareshwar", phone: "9820898739", email: "" },
+  { name: "PADAM CABLES", gst: "", address: "G/19, Building No 7, Gr. Flr., Devkaran Mansion, S.G. Marg Vithaldas Road, Lohar Chawl, Mumbai-400002", type: "Supplier", category: "Cables", person: "Gautam Jain", phone: "9819756964, 8879939217", email: "" },
+  { name: "PRABHAT WIRES AK PVT.LTD", gst: "27AAPCP5617ELZ", address: "1st Floor, Govind Niwas, 99/101, Lohar Chawl, Mumbai- 400002", type: "Supplier", category: "Cables", person: "Amrish Kacharia", phone: "2249724848, 9769025153", email: "" },
+  { name: "RETAILEZ PRIVATE LIMITED", gst: "27AALCR3173P1ZN", address: "", type: "Supplier", category: "", person: "", phone: "", email: "" },
+  { name: "SHREE AMBIKA CABLE", gst: "", address: "63/67, Pathakwadi, Ajmer House, Near BEST Building, Mumbai-400002", type: "Supplier", category: "Electrical Power Supply", person: "", phone: "9322298908, 022-22031663", email: "" },
+  { name: "SHREE JI POWER TOOLS", gst: "27DBWPK3289P1ZE", address: "", type: "Supplier", category: "", person: "", phone: "", email: "" },
+  { name: "SHREE RAJESHWAR INFOTECH", gst: "", address: "Shop No. 01 Shadawal Rodways, Sanjay Nagar, Navapur Road, Opp. Ram Mandir, Boisar, (west) Palghar 401 501", type: "Supplier", category: "IT Assets", person: "Bharat Choudhary", phone: "8433605320, 8451855212", email: "" },
+  { name: "STEEL CENTRE", gst: "27ADAFS6786J1Z", address: "STEEL CENTRE C/5 Ameya Park, Navapur Rd, Saravali, Maharashtra 401506", type: "Supplier", category: "Hardware Material", person: "", phone: "09535877321", email: "" },
+  { name: "TADHA ENTERPRISES", gst: "24ALUPT6097P1Z", address: "TADHA ENTERPRISES Shop No. 108, Govinda Complex, GIDC Char Rasta, VAPI-396 195", type: "Supplier", category: "Networking", person: "", phone: "9737669515", email: "" },
+  { name: "TIRTH ELECTRIC & HARDWARE", gst: "27ANQPS9886F1ZW", address: "Shop No. 414, Prachi Compound, Bhim Nagar, Boisar - Tarapur Road, Vijay Colony, Boisar, Palghar, Maharashtra 401504", type: "Supplier", category: "Electrical Material", person: "", phone: "091674 84377", email: "" },
+  { name: "UNICELL", gst: "27ACRPN6946R1Z", address: "Shop No. 21/22, Mahavir Market, Opp. Boisar Police Chowky, Near Railway, Oswal Empire / Janata Sweets, Tarapur Road, Boisar, Palghar", type: "Supplier", category: "Electrical Material", person: "", phone: "91 92252 40116", email: "" },
+  { name: "VADILAL R. SHAH DEV ENTERPRISE", gst: "", address: "181, Manhar Building, K.M. Sharma Marg, (Lohar Chawl) Mumbai- 400002", type: "Supplier", category: "Honeywell", person: "", phone: "91 2222082418, 91 22 22072659", email: "" },
+  { name: "VEERA HYDRO PNEUMATICS", gst: "26AJLPC0434E1Z", address: "Shop No. 5, Prince Complex, Near Amli Phuwara, Silvassa Main Road, Silvassa, Dadra and Nagar Haveli - 396230", type: "Supplier", category: "Hardware Material", person: "", phone: "91 93775 45201, +91 260 260266", email: "" },
+  { name: "Mahalakshmi Eelectrical", gst: "", address: "Shop No: 9 Mangaldas Bldg No 2, Ground Floor Mangaldas Road Lohar Chawl Mumbai - 400002", type: "Supplier", category: "Electrical Material", person: "", phone: "7977435173, 9945486487", email: "" },
+  { name: "Yashvi Electricals", gst: "27ELTPR3732Q2Z", address: "116, 3, shop No. 108, Harharwala Building, KM Sharma Marg, Lohar Chawl, Kalbadevi, Mumbai-400002", type: "Supplier", category: "Electrical Material", person: "", phone: "836755086", email: "" },
+  { name: "Pritesh Jawharkar", gst: "", address: "Polt no. 83, near Bidco weight bridge Bidco, Palghar (W) tal. & dis. Palghar, Maharashtra, 401 404", type: "Supplier", category: "Steel Material", person: "Pritesh Jawharkar", phone: "9730920320", email: "" },
+  { name: "Malhotra Tyres", gst: "", address: "Shop No. 10, 11, 12, Building No. 3, Mahavir Chamber, Boisar, Dist. Palghar-401 501.", type: "Supplier", category: "Tyres", person: "drajeet Singh Malhot", phone: "9890435844, 9764445844", email: "" },
+  { name: "Shreepad Tools & Machinery", gst: "", address: "Shop No. 18, Type-2, Rahul Nagar, Kurgaon Tarapur, Boisar (w), Tal. & Dist. Palghar 401502.", type: "Supplier", category: "Shreepad Tools & Machin", person: "Rupali Nilesh Patil", phone: "9545514226, 9225948987, 95185...", email: "" },
+  { name: "Elma Tools", gst: "27AABFE0423A1Z", address: "77, Bhajipala Lane, Mumbai- 400003.", type: "Supplier", category: "Hardware Material", person: "", phone: "8898282052", email: "" },
+  { name: "Rajput Battery", gst: "", address: "Shop No. 5 Keshavdham Apt, Palghar Road, Boisar (W)- 401 501.", type: "Supplier", category: "Electrical Battery", person: "Rajkumar", phone: "7264012196, 7276012196", email: "" }
+];
+
+
+let contacts = [...INITIAL_DATA];
+let adminToken = localStorage.getItem("contactBookAdminToken") || "";
+function updateAdminUI() {
+  const on = !!adminToken;
+  document.getElementById("loginBtn").style.display = on ? "none" : "inline-block";
+  document.getElementById("logoutBtn").style.display = on ? "inline-block" : "none";
+  document.getElementById("addBtn").style.display = on ? "inline-block" : "none";
+  document.getElementById("resetBtn").style.display = on ? "inline-block" : "none";
+  document.getElementById("actionHead").style.display = on ? "" : "none";
+}
+async function loadContacts() {
+  const res = await fetch("/api/contacts");
+  if (!res.ok) throw new Error("Contacts load nahi ho paaye");
+  contacts = await res.json();
+  updateAdminUI();
+  render();
+}
+async function adminLogin() {
+  const password = prompt("Admin password enter karo:");
+  if (!password) return;
+  const res = await fetch("/api/login", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password})});
+  if (!res.ok) { alert("Password galat hai."); return; }
+  const data = await res.json();
+  adminToken = data.token;
+  localStorage.setItem("contactBookAdminToken", adminToken);
+  updateAdminUI(); render();
+}
+function adminLogout() {
+  adminToken = "";
+  localStorage.removeItem("contactBookAdminToken");
+  updateAdminUI(); render();
+}
+
+
+function saveStore() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(contacts));
+}
+
+function render() {
+  const q = document.getElementById("searchInput").value.toLowerCase().trim();
+  const t = document.getElementById("typeFilter").value;
+  const filtered = contacts.map((c, i) => ({ ...c, _idx: i })).filter(c => {
+    if (t !== "ALL" && c.type !== t) return false;
+    if (!q) return true;
+    return [c.name, c.gst, c.phone, c.category, c.person, c.email, c.address].join(" ").toLowerCase().includes(q);
+  });
+
+  document.getElementById("statTotal").textContent = contacts.length;
+  document.getElementById("statSuppliers").textContent = contacts.filter(c => c.type === "Supplier").length;
+  document.getElementById("statCustomers").textContent = contacts.filter(c => c.type === "Customer").length;
+  document.getElementById("statGst").textContent = contacts.filter(c => c.gst && c.gst.trim() !== "").length;
+
+  const tbody = document.getElementById("tableBody");
+  tbody.innerHTML = filtered.map((c, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td><strong>${c.name || ""}</strong></td>
+      <td><span class="badge ${c.type === "Customer" ? "badge-customer" : "badge-supplier"}">${c.type || "Supplier"}</span></td>
+      <td>${c.category || ""}</td>
+      <td><code>${c.gst || ""}</code></td>
+      <td>${c.person || ""}</td>
+      <td>${c.phone || ""}</td>
+      <td>${c.email ? `<a href="mailto:${c.email}">${c.email}</a>` : ""}</td>
+      <td>${c.address || ""}</td>
+      <td style="white-space:nowrap;">
+        <button class="btn-edit" onclick="editContact(${c._idx})">Edit</button>
+        <button class="btn-danger" onclick="deleteContact(${c._idx})">Del</button>
+      </td>
+    </tr>
+  `).join("");
+}
+
+function openModal(isEdit = false) {
+  document.getElementById("modalBg").style.display = "flex";
+  document.getElementById("modalTitle").textContent = isEdit ? "Edit Contact" : "Add New Contact";
+}
+function closeModal() {
+  document.getElementById("modalBg").style.display = "none";
+  document.getElementById("editIndex").value = "-1";
+  ["fName","fCategory","fGst","fPerson","fPhone","fEmail","fAddress"].forEach(id => document.getElementById(id).value = "");
+  document.getElementById("fType").value = "Supplier";
+}
+function editContact(idx) {
+  const c = contacts[idx];
+  document.getElementById("editIndex").value = idx;
+  document.getElementById("fName").value = c.name || "";
+  document.getElementById("fType").value = c.type || "Supplier";
+  document.getElementById("fCategory").value = c.category || "";
+  document.getElementById("fGst").value = c.gst || "";
+  document.getElementById("fPerson").value = c.person || "";
+  document.getElementById("fPhone").value = c.phone || "";
+  document.getElementById("fEmail").value = c.email || "";
+  document.getElementById("fAddress").value = c.address || "";
+  openModal(true);
+}
+async function saveContact() {
+  const name = document.getElementById("fName").value.trim();
+  if (!name) { alert("Company / Name zaroori hai!"); return; }
+  const obj = {
+    name,
+    type: document.getElementById("fType").value,
+    category: document.getElementById("fCategory").value.trim(),
+    gst: document.getElementById("fGst").value.trim(),
+    person: document.getElementById("fPerson").value.trim(),
+    phone: document.getElementById("fPhone").value.trim(),
+    email: document.getElementById("fEmail").value.trim(),
+    address: document.getElementById("fAddress").value.trim()
+  };
+  const idx = parseInt(document.getElementById("editIndex").value, 10);
+  if (idx >= 0) contacts[idx] = obj;
+  else contacts.unshift(obj);
+  saveStore();
+  closeModal();
+  render();
+}
+async function deleteContact(idx) {
+  if (!confirm("Kya aap is contact ko delete karna chahte hain?")) return;
+  contacts.splice(idx, 1);
+  saveStore();
+  render();
+}
+async function resetDefault() {
+  if (!confirm("Saare changes hata kar original sheet data wapas lana hai?")) return;
+  contacts = [...INITIAL_DATA];
+  saveStore();
+  render();
+}
+function exportCSV() {
+  const headers = ["Company Name","Type","Category","GST Number","Contact Person","Phone","Email ID","Address"];
+  const rows = contacts.map(c => [c.name, c.type, c.category, c.gst, c.person, c.phone, c.email, c.address].map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(","));
+  const csv = [headers.join(","), ...rows].join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "vendor_customer_contacts.csv";
+  a.click();
+}
+render();
+</script>
+</body>
+</html>
