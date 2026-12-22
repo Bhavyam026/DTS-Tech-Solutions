@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Offline Vendor & Customer Contact Dashboard</title>
+  <title>DTS | Customer & Supplier Contact Book</title>
   <style>
     :root{--ink:#172033;--muted:#718096;--line:#e7ebf2;--bg:#f4f7fb;--blue:#315efb;--blue2:#2448ce;--green:#0e9f6e}
     *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,"Segoe UI",Arial,sans-serif}
@@ -68,7 +68,8 @@
 
   <div class="toolbar">
     <input type="text" id="searchInput" placeholder="Search by Name, GST, Phone, Item/Category, Email or Address..." oninput="render()" />
-    <select id="categoryFilter" onchange="render()"><option value="ALL">All Categories</option></select>\n    <select id="typeFilter" onchange="render()">
+    <select id="categoryFilter" onchange="render()"><option value="ALL">All Categories</option></select>
+    <select id="typeFilter" onchange="render()">
       <option value="ALL">All Types</option>
       <option value="Supplier">Suppliers Only</option>
       <option value="Customer">Customers Only</option>
@@ -165,7 +166,8 @@ const INITIAL_DATA = [
   { name: "Elma Tools", gst: "27AABFE0423A1Z", address: "77, Bhajipala Lane, Mumbai- 400003.", type: "Supplier", category: "Hardware Material", person: "", phone: "8898282052", email: "" },
   { name: "Rajput Battery", gst: "", address: "Shop No. 5 Keshavdham Apt, Palghar Road, Boisar (W)- 401 501.", type: "Supplier", category: "Electrical Battery", person: "Rajkumar", phone: "7264012196, 7276012196", email: "" }
 ]
-let contacts = [];\nlet categories = [];
+let contacts = [];
+let categories = [];
 let adminToken = localStorage.getItem("contactBookAdminToken") || "";
 function updateAdminUI() {
   const on = !!adminToken;
@@ -173,7 +175,8 @@ function updateAdminUI() {
   document.getElementById("logoutBtn").style.display = on ? "inline-block" : "none";
   document.getElementById("addBtn").style.display = on ? "inline-block" : "none";
   document.getElementById("categoryBtn").style.display = on ? "inline-block" : "none";
-  document.getElementById("resetBtn").style.display = on ? "inline-block" : "none";\n  document.getElementById("newCategoryBtn").style.display = on ? "inline-block" : "none";
+  document.getElementById("resetBtn").style.display = on ? "inline-block" : "none";
+  document.getElementById("newCategoryBtn").style.display = on ? "inline-block" : "none";
   document.getElementById("actionHead").style.display = on ? "" : "none";
 }
 async function loadCategories() {
@@ -228,9 +231,11 @@ async function saveStore() {
 }
 function render() {
   const q = document.getElementById("searchInput").value.toLowerCase().trim();
-  const t = document.getElementById("typeFilter").value;\n  const cat = document.getElementById("categoryFilter").value;
+  const t = document.getElementById("typeFilter").value;
+  const cat = document.getElementById("categoryFilter").value;
   const filtered = contacts.map((c,i)=>({...c,_idx:i})).filter(c=>{
-    if(t!=="ALL" && c.type!==t) return false;\n    if(cat!=="ALL" && c.category!==cat) return false;
+    if(t!=="ALL" && c.type!==t) return false;
+    if(cat!=="ALL" && c.category!==cat) return false;
     if(!q) return true;
     return [c.name,c.gst,c.phone,c.category,c.person,c.email,c.address].join(" ").toLowerCase().includes(q);
   });
@@ -256,7 +261,8 @@ function openModal(isEdit=false) {
 function closeModal() {
   document.getElementById("modalBg").style.display="none";
   document.getElementById("editIndex").value="-1";
-  ["fName","fGst","fPerson","fPhone","fEmail","fAddress"].forEach(id=>document.getElementById(id).value="");\n  document.getElementById("fCategory").value="";
+  ["fName","fGst","fPerson","fPhone","fEmail","fAddress"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("fCategory").value="";
   document.getElementById("fType").value="Supplier";
 }
 function editContact(idx) {
@@ -291,7 +297,8 @@ async function resetDefault() {
 function exportCSV() {
   const headers=["Company Name","Type","Category","GST Number","Contact Person","Phone","Email ID","Address"];
   const rows=contacts.map(c=>[c.name,c.type,c.category,c.gst,c.person,c.phone,c.email,c.address].map(v=>`"${String(v||"").replace(/"/g,'""')}"`).join(","));
-  const blob=new Blob([[headers.join(","),...rows].join("\n")],{type:"text/csv;charset=utf-8;"});
+  const blob=new Blob([[headers.join(","),...rows].join("
+")],{type:"text/csv;charset=utf-8;"});
   const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="vendor_customer_contacts.csv"; a.click();
 }
 updateAdminUI();
