@@ -52,7 +52,7 @@
       <p>Online shared contact book • Public view • Admin-only editing</p>
     </div>
     <div>
-      <button id="loginBtn" class="btn-secondary" onclick="adminLogin()">Admin Login</button><button id="logoutBtn" class="btn-secondary" style="display:none" onclick="adminLogout()">Logout</button><button id="addBtn" class="btn-primary" style="display:none" onclick="openModal()">+ Add New Contact</button>
+      <button id="loginBtn" class="btn-secondary" onclick="adminLogin()">Admin Login</button><button id="logoutBtn" class="btn-secondary" style="display:none" onclick="adminLogout()">Logout</button><button id="addBtn" class="btn-primary" style="display:none" onclick="openModal()">+ Add New Contact</button><button id="categoryBtn" class="btn-secondary" style="display:none" onclick="addCategory()">+ New Category</button>
       <button class="btn-success" onclick="exportCSV()">Export Excel (CSV)</button>
       <button id="resetBtn" class="btn-secondary" style="display:none" onclick="resetDefault()">Reset Sheet Data</button>
     </div>
@@ -72,6 +72,7 @@
       <option value="Supplier">Suppliers Only</option>
       <option value="Customer">Customers Only</option>
     </select>
+    <select id="categoryFilter" onchange="render()"><option value="ALL">All Categories</option></select>
   </div>
 
   <div class="table-wrap">
@@ -171,10 +172,39 @@ function updateAdminUI() {
   document.getElementById("loginBtn").style.display = on ? "none" : "inline-block";
   document.getElementById("logoutBtn").style.display = on ? "inline-block" : "none";
   document.getElementById("addBtn").style.display = on ? "inline-block" : "none";
+  document.getElementById("categoryBtn").style.display = on ? "inline-block" : "none";
   document.getElementById("resetBtn").style.display = on ? "inline-block" : "none";\n  document.getElementById("newCategoryBtn").style.display = on ? "inline-block" : "none";
   document.getElementById("actionHead").style.display = on ? "" : "none";
 }
+async function loadCategories() {
+  const res=await fetch("/api/categories");
+  if(!res.ok) throw new Error("Categories load nahi hui.");
+  categories=await res.json(); refreshCategoryOptions();
+}
+function refreshCategoryOptions() {
+  const filter=document.getElementById("categoryFilter"), form=document.getElementById("fCategory");
+  const fv=filter.value, cv=form.value;
+  filter.innerHTML='<option value="ALL">All Categories</option>'+categories.map(c=>`<option value="${escapeAttr(c)}">${escapeHtml(c)}</option>`).join("");
+  form.innerHTML='<option value="">Select Category</option>'+categories.map(c=>`<option value="${escapeAttr(c)}">${escapeHtml(c)}</option>`).join("");
+  filter.value=categories.includes(fv)?fv:"ALL"; form.value=categories.includes(cv)?cv:"";
+}
+function escapeHtml(v) { return String(v||"").replace(/[&<>"\']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "\'":"&#39;"}[c])); }
+function escapeAttr(v) { return escapeHtml(v); }
+async function addCategory() {
+  if(!adminToken) return;
+  const name=prompt("New category ka naam enter karo:");
+  if(!name || !name.trim()) return;
+  const clean=name.trim();
+  if(categories.some(c=>c.toLowerCase()===clean.toLowerCase())) return alert("Ye category pehle se hai.");
+  const next=[...categories,clean].sort((a,b)=>a.localeCompare(b));
+  const res=await fetch("/api/categories",{method:"PUT",headers:{"Content-Type":"application/json","Authorization":"Bearer "+adminToken},body:JSON.stringify(next)});
+  if(res.status===401){adminLogout();return alert("Admin session expire ho gaya. Dobara login karo.");}
+  if(!res.ok) return alert("Category save nahi hui.");
+  categories=next; refreshCategoryOptions(); document.getElementById("fCategory").value=clean;
+  alert("Category add ho gayi. Ab contact mein select kar sakte ho.");
+}
 async function loadContacts() {
+  await loadCategories();
   const res = await fetch("/api/contacts");
   if (!res.ok) throw new Error("Contacts load nahi ho paaye. Admin setup pending ho sakta hai.");
   contacts = await res.json();
