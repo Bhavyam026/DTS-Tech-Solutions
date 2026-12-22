@@ -67,7 +67,7 @@
 
   <div class="toolbar">
     <input type="text" id="searchInput" placeholder="Search by Name, GST, Phone, Item/Category, Email or Address..." oninput="render()" />
-    <select id="typeFilter" onchange="render()">
+    <select id="categoryFilter" onchange="render()"><option value="ALL">All Categories</option></select>\n    <select id="typeFilter" onchange="render()">
       <option value="ALL">All Types</option>
       <option value="Supplier">Suppliers Only</option>
       <option value="Customer">Customers Only</option>
@@ -105,7 +105,7 @@
         <label>Type</label>
         <select id="fType"><option value="Supplier">Supplier</option><option value="Customer">Customer</option></select>
       </div>
-      <div><label>Category / Items (Fields)</label><input type="text" id="fCategory" placeholder="e.g. Electrical Material" /></div>
+      <div><label>Category / Items</label><select id="fCategory"></select></div>
       <div><label>GST Number</label><input type="text" id="fGst" placeholder="27XXXXX..." /></div>
       <div><label>Contact Person</label><input type="text" id="fPerson" /></div>
       <div class="full"><label>Phone / Mobile Details</label><input type="text" id="fPhone" /></div>
@@ -164,14 +164,14 @@ const INITIAL_DATA = [
   { name: "Elma Tools", gst: "27AABFE0423A1Z", address: "77, Bhajipala Lane, Mumbai- 400003.", type: "Supplier", category: "Hardware Material", person: "", phone: "8898282052", email: "" },
   { name: "Rajput Battery", gst: "", address: "Shop No. 5 Keshavdham Apt, Palghar Road, Boisar (W)- 401 501.", type: "Supplier", category: "Electrical Battery", person: "Rajkumar", phone: "7264012196, 7276012196", email: "" }
 ]
-let contacts = [];
+let contacts = [];\nlet categories = [];
 let adminToken = localStorage.getItem("contactBookAdminToken") || "";
 function updateAdminUI() {
   const on = !!adminToken;
   document.getElementById("loginBtn").style.display = on ? "none" : "inline-block";
   document.getElementById("logoutBtn").style.display = on ? "inline-block" : "none";
   document.getElementById("addBtn").style.display = on ? "inline-block" : "none";
-  document.getElementById("resetBtn").style.display = on ? "inline-block" : "none";
+  document.getElementById("resetBtn").style.display = on ? "inline-block" : "none";\n  document.getElementById("newCategoryBtn").style.display = on ? "inline-block" : "none";
   document.getElementById("actionHead").style.display = on ? "" : "none";
 }
 async function loadContacts() {
@@ -198,9 +198,9 @@ async function saveStore() {
 }
 function render() {
   const q = document.getElementById("searchInput").value.toLowerCase().trim();
-  const t = document.getElementById("typeFilter").value;
+  const t = document.getElementById("typeFilter").value;\n  const cat = document.getElementById("categoryFilter").value;
   const filtered = contacts.map((c,i)=>({...c,_idx:i})).filter(c=>{
-    if(t!=="ALL" && c.type!==t) return false;
+    if(t!=="ALL" && c.type!==t) return false;\n    if(cat!=="ALL" && c.category!==cat) return false;
     if(!q) return true;
     return [c.name,c.gst,c.phone,c.category,c.person,c.email,c.address].join(" ").toLowerCase().includes(q);
   });
@@ -226,7 +226,7 @@ function openModal(isEdit=false) {
 function closeModal() {
   document.getElementById("modalBg").style.display="none";
   document.getElementById("editIndex").value="-1";
-  ["fName","fCategory","fGst","fPerson","fPhone","fEmail","fAddress"].forEach(id=>document.getElementById(id).value="");
+  ["fName","fGst","fPerson","fPhone","fEmail","fAddress"].forEach(id=>document.getElementById(id).value="");\n  document.getElementById("fCategory").value="";
   document.getElementById("fType").value="Supplier";
 }
 function editContact(idx) {
@@ -240,7 +240,7 @@ function editContact(idx) {
 async function saveContact() {
   const name=document.getElementById("fName").value.trim();
   if(!name) return alert("Company / Name zaroori hai!");
-  const obj={name,type:document.getElementById("fType").value,category:document.getElementById("fCategory").value.trim(),
+  const obj={name,type:document.getElementById("fType").value,category:document.getElementById("fCategory").value,
     gst:document.getElementById("fGst").value.trim(),person:document.getElementById("fPerson").value.trim(),
     phone:document.getElementById("fPhone").value.trim(),email:document.getElementById("fEmail").value.trim(),
     address:document.getElementById("fAddress").value.trim()};
