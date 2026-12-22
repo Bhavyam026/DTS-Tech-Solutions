@@ -120,7 +120,6 @@
 </div>
 
 <script>
-
 const INITIAL_DATA = [
   { name: "ABS COMPUTER SERVICE", gst: "27AKHPG5861E1Z6", address: "Rafikawala Patel Chawl, S.V. Road, Near Bhaskar Chowk Daruwala Compound, Malad West, Mumbai", type: "Supplier", category: "IT Assets", person: "", phone: "9869712053", email: "abscomputerservice@yahoo.com" },
   { name: "APPLE AUTOMATION AND SENSORS", gst: "27ACRPG0717F1Z", address: "12/13 PARTH, Ganesh Peth Lane, Near Plaza Cinema, Near Shivaji Park Post Office, Dadar West, Maharashtra - 400028", type: "Supplier", category: "Electrical Sensor", person: "", phone: "08045802181, 9699092002", email: "" },
@@ -164,10 +163,8 @@ const INITIAL_DATA = [
   { name: "Shreepad Tools & Machinery", gst: "", address: "Shop No. 18, Type-2, Rahul Nagar, Kurgaon Tarapur, Boisar (w), Tal. & Dist. Palghar 401502.", type: "Supplier", category: "Shreepad Tools & Machin", person: "Rupali Nilesh Patil", phone: "9545514226, 9225948987, 95185...", email: "" },
   { name: "Elma Tools", gst: "27AABFE0423A1Z", address: "77, Bhajipala Lane, Mumbai- 400003.", type: "Supplier", category: "Hardware Material", person: "", phone: "8898282052", email: "" },
   { name: "Rajput Battery", gst: "", address: "Shop No. 5 Keshavdham Apt, Palghar Road, Boisar (W)- 401 501.", type: "Supplier", category: "Electrical Battery", person: "Rajkumar", phone: "7264012196, 7276012196", email: "" }
-];
-
-
-let contacts = [...INITIAL_DATA];
+]
+let contacts = [];
 let adminToken = localStorage.getItem("contactBookAdminToken") || "";
 function updateAdminUI() {
   const on = !!adminToken;
@@ -179,132 +176,97 @@ function updateAdminUI() {
 }
 async function loadContacts() {
   const res = await fetch("/api/contacts");
-  if (!res.ok) throw new Error("Contacts load nahi ho paaye");
+  if (!res.ok) throw new Error("Contacts load nahi ho paaye. Admin setup pending ho sakta hai.");
   contacts = await res.json();
-  updateAdminUI();
-  render();
+  updateAdminUI(); render();
 }
 async function adminLogin() {
   const password = prompt("Admin password enter karo:");
   if (!password) return;
-  const res = await fetch("/api/login", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password})});
+  const res = await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password})});
   if (!res.ok) { alert("Password galat hai."); return; }
-  const data = await res.json();
-  adminToken = data.token;
-  localStorage.setItem("contactBookAdminToken", adminToken);
-  updateAdminUI(); render();
+  const data = await res.json(); adminToken = data.token;
+  localStorage.setItem("contactBookAdminToken",adminToken); updateAdminUI(); render();
 }
 function adminLogout() {
-  adminToken = "";
-  localStorage.removeItem("contactBookAdminToken");
-  updateAdminUI(); render();
+  adminToken = ""; localStorage.removeItem("contactBookAdminToken"); updateAdminUI(); render();
 }
-
-
-function saveStore() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(contacts));
+async function saveStore() {
+  const res = await fetch("/api/contacts",{method:"PUT",headers:{"Content-Type":"application/json","Authorization":"Bearer "+adminToken},body:JSON.stringify(contacts)});
+  if (res.status === 401) { adminLogout(); throw new Error("Admin session expire ho gaya. Dobara login karo."); }
+  if (!res.ok) { const d=await res.json().catch(()=>({})); throw new Error(d.error||"Save nahi hua."); }
 }
-
 function render() {
   const q = document.getElementById("searchInput").value.toLowerCase().trim();
   const t = document.getElementById("typeFilter").value;
-  const filtered = contacts.map((c, i) => ({ ...c, _idx: i })).filter(c => {
-    if (t !== "ALL" && c.type !== t) return false;
-    if (!q) return true;
-    return [c.name, c.gst, c.phone, c.category, c.person, c.email, c.address].join(" ").toLowerCase().includes(q);
+  const filtered = contacts.map((c,i)=>({...c,_idx:i})).filter(c=>{
+    if(t!=="ALL" && c.type!==t) return false;
+    if(!q) return true;
+    return [c.name,c.gst,c.phone,c.category,c.person,c.email,c.address].join(" ").toLowerCase().includes(q);
   });
-
-  document.getElementById("statTotal").textContent = contacts.length;
-  document.getElementById("statSuppliers").textContent = contacts.filter(c => c.type === "Supplier").length;
-  document.getElementById("statCustomers").textContent = contacts.filter(c => c.type === "Customer").length;
-  document.getElementById("statGst").textContent = contacts.filter(c => c.gst && c.gst.trim() !== "").length;
-
-  const tbody = document.getElementById("tableBody");
-  tbody.innerHTML = filtered.map((c, i) => `
-    <tr>
-      <td>${i + 1}</td>
-      <td><strong>${c.name || ""}</strong></td>
-      <td><span class="badge ${c.type === "Customer" ? "badge-customer" : "badge-supplier"}">${c.type || "Supplier"}</span></td>
-      <td>${c.category || ""}</td>
-      <td><code>${c.gst || ""}</code></td>
-      <td>${c.person || ""}</td>
-      <td>${c.phone || ""}</td>
-      <td>${c.email ? `<a href="mailto:${c.email}">${c.email}</a>` : ""}</td>
-      <td>${c.address || ""}</td>
-      <td style="white-space:nowrap;">
-        <button class="btn-edit" onclick="editContact(${c._idx})">Edit</button>
-        <button class="btn-danger" onclick="deleteContact(${c._idx})">Del</button>
-      </td>
-    </tr>
-  `).join("");
+  document.getElementById("statTotal").textContent=contacts.length;
+  document.getElementById("statSuppliers").textContent=contacts.filter(c=>c.type==="Supplier").length;
+  document.getElementById("statCustomers").textContent=contacts.filter(c=>c.type==="Customer").length;
+  document.getElementById("statGst").textContent=contacts.filter(c=>c.gst&&c.gst.trim()!=="").length;
+  document.getElementById("actionHead").style.display=adminToken?"":"none";
+  document.getElementById("tableBody").innerHTML=filtered.map((c,i)=>`<tr>
+    <td>${i+1}</td><td><strong>${c.name||""}</strong></td>
+    <td><span class="badge ${c.type==="Customer"?"badge-customer":"badge-supplier"}">${c.type||"Supplier"}</span></td>
+    <td>${c.category||""}</td><td><code>${c.gst||""}</code></td><td>${c.person||""}</td>
+    <td>${c.phone||""}</td><td>${c.email?`<a href="mailto:${c.email}">${c.email}</a>`:""}</td>
+    <td>${c.address||""}</td>
+    ${adminToken?`<td style="white-space:nowrap;"><button class="btn-edit" onclick="editContact(${c._idx})">Edit</button><button class="btn-danger" onclick="deleteContact(${c._idx})">Del</button></td>`:""}
+  </tr>`).join("");
 }
-
-function openModal(isEdit = false) {
-  document.getElementById("modalBg").style.display = "flex";
-  document.getElementById("modalTitle").textContent = isEdit ? "Edit Contact" : "Add New Contact";
+function openModal(isEdit=false) {
+  if(!adminToken) return alert("Admin login required");
+  document.getElementById("modalBg").style.display="flex";
+  document.getElementById("modalTitle").textContent=isEdit?"Edit Contact":"Add New Contact";
 }
 function closeModal() {
-  document.getElementById("modalBg").style.display = "none";
-  document.getElementById("editIndex").value = "-1";
-  ["fName","fCategory","fGst","fPerson","fPhone","fEmail","fAddress"].forEach(id => document.getElementById(id).value = "");
-  document.getElementById("fType").value = "Supplier";
+  document.getElementById("modalBg").style.display="none";
+  document.getElementById("editIndex").value="-1";
+  ["fName","fCategory","fGst","fPerson","fPhone","fEmail","fAddress"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("fType").value="Supplier";
 }
 function editContact(idx) {
-  const c = contacts[idx];
-  document.getElementById("editIndex").value = idx;
-  document.getElementById("fName").value = c.name || "";
-  document.getElementById("fType").value = c.type || "Supplier";
-  document.getElementById("fCategory").value = c.category || "";
-  document.getElementById("fGst").value = c.gst || "";
-  document.getElementById("fPerson").value = c.person || "";
-  document.getElementById("fPhone").value = c.phone || "";
-  document.getElementById("fEmail").value = c.email || "";
-  document.getElementById("fAddress").value = c.address || "";
+  const c=contacts[idx]; document.getElementById("editIndex").value=idx;
+  document.getElementById("fName").value=c.name||""; document.getElementById("fType").value=c.type||"Supplier";
+  document.getElementById("fCategory").value=c.category||""; document.getElementById("fGst").value=c.gst||"";
+  document.getElementById("fPerson").value=c.person||""; document.getElementById("fPhone").value=c.phone||"";
+  document.getElementById("fEmail").value=c.email||""; document.getElementById("fAddress").value=c.address||"";
   openModal(true);
 }
 async function saveContact() {
-  const name = document.getElementById("fName").value.trim();
-  if (!name) { alert("Company / Name zaroori hai!"); return; }
-  const obj = {
-    name,
-    type: document.getElementById("fType").value,
-    category: document.getElementById("fCategory").value.trim(),
-    gst: document.getElementById("fGst").value.trim(),
-    person: document.getElementById("fPerson").value.trim(),
-    phone: document.getElementById("fPhone").value.trim(),
-    email: document.getElementById("fEmail").value.trim(),
-    address: document.getElementById("fAddress").value.trim()
-  };
-  const idx = parseInt(document.getElementById("editIndex").value, 10);
-  if (idx >= 0) contacts[idx] = obj;
-  else contacts.unshift(obj);
-  saveStore();
-  closeModal();
-  render();
+  const name=document.getElementById("fName").value.trim();
+  if(!name) return alert("Company / Name zaroori hai!");
+  const obj={name,type:document.getElementById("fType").value,category:document.getElementById("fCategory").value.trim(),
+    gst:document.getElementById("fGst").value.trim(),person:document.getElementById("fPerson").value.trim(),
+    phone:document.getElementById("fPhone").value.trim(),email:document.getElementById("fEmail").value.trim(),
+    address:document.getElementById("fAddress").value.trim()};
+  const idx=parseInt(document.getElementById("editIndex").value,10), old=[...contacts];
+  if(idx>=0) contacts[idx]=obj; else contacts.unshift(obj);
+  try { await saveStore(); closeModal(); render(); } catch(e) { contacts=old; alert(e.message); }
 }
 async function deleteContact(idx) {
-  if (!confirm("Kya aap is contact ko delete karna chahte hain?")) return;
-  contacts.splice(idx, 1);
-  saveStore();
-  render();
+  if(!confirm("Kya aap is contact ko delete karna chahte hain?")) return;
+  const old=[...contacts]; contacts.splice(idx,1);
+  try { await saveStore(); render(); } catch(e) { contacts=old; alert(e.message); }
 }
 async function resetDefault() {
-  if (!confirm("Saare changes hata kar original sheet data wapas lana hai?")) return;
-  contacts = [...INITIAL_DATA];
-  saveStore();
-  render();
+  if(!confirm("Saare changes hata kar original sheet data wapas lana hai?")) return;
+  const old=[...contacts]; contacts=[...INITIAL_DATA];
+  try { await saveStore(); render(); } catch(e) { contacts=old; alert(e.message); }
 }
 function exportCSV() {
-  const headers = ["Company Name","Type","Category","GST Number","Contact Person","Phone","Email ID","Address"];
-  const rows = contacts.map(c => [c.name, c.type, c.category, c.gst, c.person, c.phone, c.email, c.address].map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(","));
-  const csv = [headers.join(","), ...rows].join("\n");
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "vendor_customer_contacts.csv";
-  a.click();
+  const headers=["Company Name","Type","Category","GST Number","Contact Person","Phone","Email ID","Address"];
+  const rows=contacts.map(c=>[c.name,c.type,c.category,c.gst,c.person,c.phone,c.email,c.address].map(v=>`"${String(v||"").replace(/"/g,'""')}"`).join(","));
+  const blob=new Blob([[headers.join(","),...rows].join("\n")],{type:"text/csv;charset=utf-8;"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="vendor_customer_contacts.csv"; a.click();
 }
-render();
+updateAdminUI();
+loadContacts().catch(e=>{document.getElementById("tableBody").innerHTML='<tr><td colspan="10">Contact book setup pending. Admin configuration required.</td></tr>'; console.error(e);});
+
 </script>
 </body>
 </html>
