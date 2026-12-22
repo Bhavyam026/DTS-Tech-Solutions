@@ -296,8 +296,7 @@ async function resetDefault() {
 function exportCSV() {
   const headers=["Company Name","Type","Category","GST Number","Contact Person","Phone","Email ID","Address"];
   const rows=contacts.map(c=>[c.name,c.type,c.category,c.gst,c.person,c.phone,c.email,c.address].map(v=>`"${String(v||"").replace(/"/g,'""')}"`).join(","));
-  const blob=new Blob([[headers.join(","),...rows].join("
-")],{type:"text/csv;charset=utf-8;"});
+  const blob=new Blob([[headers.join(","),...rows].join("\n")],{type:"text/csv;charset=utf-8;"});
   const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="vendor_customer_contacts.csv"; a.click();
 }
 updateAdminUI();
