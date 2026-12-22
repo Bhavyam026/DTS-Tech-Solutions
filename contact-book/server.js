@@ -32,7 +32,18 @@ async function gh(method, path, body) {
   if (!res.ok) throw new Error(data.message || "GitHub storage error");
   return data;
 }
-async function readJsonFile(file) {\n  try {\n    const data=await gh("GET",`/repos/${OWNER}/${REPO}/contents/${file}?ref=${BRANCH}`);\n    return {value:JSON.parse(Buffer.from(data.content.replace(/\\n/g,""),"base64").toString("utf8")),sha:data.sha};\n  } catch(e) { if(String(e.message).includes("Not Found")) return null; throw e; }\n}\nasync function writeJsonFile(file,value,sha,message) {\n  const content=Buffer.from(JSON.stringify(value,null,2)+"\\n").toString("base64");\n  const body={message,content,branch:BRANCH}; if(sha) body.sha=sha;\n  return gh("PUT",`/repos/${OWNER}/${REPO}/contents/${file}`,body);\n}\nasync function readContacts() {
+async function readJsonFile(file) {
+  try {
+    const data=await gh("GET",`/repos/${OWNER}/${REPO}/contents/${file}?ref=${BRANCH}`);
+    return {value:JSON.parse(Buffer.from(data.content.replace(/\\n/g,""),"base64").toString("utf8")),sha:data.sha};
+  } catch(e) { if(String(e.message).includes("Not Found")) return null; throw e; }
+}
+async function writeJsonFile(file,value,sha,message) {
+  const content=Buffer.from(JSON.stringify(value,null,2)+"\\n").toString("base64");
+  const body={message,content,branch:BRANCH}; if(sha) body.sha=sha;
+  return gh("PUT",`/repos/${OWNER}/${REPO}/contents/${file}`,body);
+}
+async function readContacts() {
   try {
     const data = await gh("GET",`/repos/${OWNER}/${REPO}/contents/${FILE}?ref=${BRANCH}`);
     return {contacts:JSON.parse(Buffer.from(data.content.replace(/\n/g,""),"base64").toString("utf8")),sha:data.sha};
@@ -46,7 +57,11 @@ app.get("/api/contacts",async(req,res)=>{
   try { const data=await readContacts(); if(!data) return res.status(503).json({error:"Storage not initialized"}); res.json(data.contacts); }
   catch(e){res.status(503).json({error:e.message});}
 });
-app.get("/api/categories",async(req,res)=>{\n  try { const stored=await readJsonFile(CATEGORIES_FILE); if(stored) return res.json(stored.value); const data=await readContacts(); return res.json([...new Set((data?.contacts||[]).map(c=>c.category).filter(Boolean))].sort()); }\n  catch(e){res.status(503).json({error:e.message});}\n});\napp.post("/api/login",(req,res)=>{
+app.get("/api/categories",async(req,res)=>{
+  try { const stored=await readJsonFile(CATEGORIES_FILE); if(stored) return res.json(stored.value); const data=await readContacts(); return res.json([...new Set((data?.contacts||[]).map(c=>c.category).filter(Boolean))].sort()); }
+  catch(e){res.status(503).json({error:e.message});}
+});
+app.post("/api/login",(req,res)=>{
   requireConfig();
   const supplied=String(req.body.password||"");
   const expected=process.env.ADMIN_PASSWORD;
@@ -55,7 +70,14 @@ app.get("/api/categories",async(req,res)=>{\n  try { const stored=await readJson
   const ts=String(Date.now());
   res.json({token:ts+"."+sign(ts)});
 });
-app.put("/api/categories",async(req,res)=>{\n  if(!validAuth(req)) return res.status(401).json({error:"Unauthorized"});\n  if(!Array.isArray(req.body) || req.body.length>300) return res.status(400).json({error:"Invalid categories"});\n  const clean=[...new Set(req.body.map(x=>String(x).trim()).filter(Boolean))];\n  try { const current=await readJsonFile(CATEGORIES_FILE); await writeJsonFile(CATEGORIES_FILE,clean,current?.sha,"Update contact book categories"); res.json({ok:true,categories:clean}); }\n  catch(e){res.status(500).json({error:e.message});}\n});\napp.put("/api/contacts",async(req,res)=>{
+app.put("/api/categories",async(req,res)=>{
+  if(!validAuth(req)) return res.status(401).json({error:"Unauthorized"});
+  if(!Array.isArray(req.body) || req.body.length>300) return res.status(400).json({error:"Invalid categories"});
+  const clean=[...new Set(req.body.map(x=>String(x).trim()).filter(Boolean))];
+  try { const current=await readJsonFile(CATEGORIES_FILE); await writeJsonFile(CATEGORIES_FILE,clean,current?.sha,"Update contact book categories"); res.json({ok:true,categories:clean}); }
+  catch(e){res.status(500).json({error:e.message});}
+});
+app.put("/api/contacts",async(req,res)=>{
   if(!validAuth(req)) return res.status(401).json({error:"Unauthorized"});
   if(!Array.isArray(req.body) || req.body.length>2000) return res.status(400).json({error:"Invalid contacts"});
   try {
