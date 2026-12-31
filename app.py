@@ -1880,7 +1880,13 @@ def _deterministic_unlisted_brand_reply(latest_message, catalogue):
         listed_brands = " ".join(str(item.get("brand", "")) for item in catalogue).casefold()
         if candidate in listed_brands:
             return None
-        display_brand = candidate.upper() if len(candidate) <= 3 else candidate[:1].upper() + candidate[1:]
+        original_tokens = {
+            token.casefold(): token
+            for token in re.findall(r"[A-Za-z][A-Za-z0-9&.-]{1,}", _clean_text(latest_message, MAX_MESSAGE_CHARS))
+        }
+        display_brand = original_tokens.get(
+            candidate, candidate.upper() if len(candidate) <= 3 else candidate.title()
+        )
         return (
             f"Ji, **{display_brand}** brand ka requested product DTS ke current online catalogue mein listed nahi dikh raha. "
             "Lekin DTS team se supplier sourcing ya special-order ki possibility check karne ke liye enquiry kar sakte hain. "
