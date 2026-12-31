@@ -564,7 +564,7 @@
                 priceValue: 2500,
                 stock: "Available on Request",
                 image: "https://cdn.moglix.com/p/Vmto1YFDecWA0-xxlarge.jpg",
-                thumbnails: ["https://cdn.moglix.com/p/Vmto1YFDecWA0-xxlarge.jpg"],
+                thumbnails: ["https://cdn.moglix.com/p/Vmto1YFDecWA0-xxlarge.jpg","https://cdn.moglix.com/p/dfHGQ1GC3s2xy-medium.jpeg","https://cdn.moglix.com/p/u1mf3oL8vts1D-medium.jpeg","https://cdn.moglix.com/p/5dorrH66UPILr-medium.jpeg"],
                 officialUrl: "https://www.moglix.com/frontech-19-inch-1440x900p-black-slim-stylish-wall-mounted-led-monitor-with-75hz-refresh-rate-mon-0071/mp/msn85808dyr492",
                 description: "Frontech 19-inch LED monitor for home and office use. Available specifications for the MON-0071 variant are shown; please match the model label on the supplied unit.",
                 specs: {"Display Size":"19 inch (48.26 cm)","Display Type":"LED backlit","Panel":"VA panel (MON-0071 variant)","Resolution":"1440 × 900 (MON-0071 variant)","Refresh Rate":"60 Hz (MON-0071 variant)","Connectivity":"HDMI + VGA (MON-0071 variant)","Response Time":"Approx. 5 ms (MON-0071 listing)","Warranty":"1 year (variant listing)"}
@@ -594,7 +594,7 @@
                 priceValue: 2300,
                 stock: "Available on Request",
                 image: "https://frontechonline.com/cdn/shop/files/2_ab58229b-c288-42d4-bb72-5e72a4341677.jpg?crop=center&height=2401&v=1735646119&width=2401",
-                thumbnails: ["https://frontechonline.com/cdn/shop/files/2_ab58229b-c288-42d4-bb72-5e72a4341677.jpg?crop=center&height=2401&v=1735646119&width=2401","https://www.jiomart.com/images/product/original/rvvggjtrmv/frontech-ups-electra-plus-600va-360w-uninterrupted-power-supply-system-product-images-orvvggjtrmv-p603620009-1-202308041738.jpg?im=Resize%3D%281000%2C1000%29"],
+                thumbnails: ["https://frontechonline.com/cdn/shop/files/2_ab58229b-c288-42d4-bb72-5e72a4341677.jpg?crop=center&height=2401&v=1735646119&width=2401","https://frontechonline.com/cdn/shop/files/1_68659d45-3b92-4f58-a32f-11ea6b46a911.jpg?crop=center&height=2401&v=1735646119&width=2401","https://frontechonline.com/cdn/shop/files/3_070300a5-2345-4bef-98d1-7d9cdd788ac1.jpg?crop=center&height=2401&v=1735646119&width=2401","https://frontechonline.com/cdn/shop/files/4_df26cd02-1af0-48df-ad0b-7804890f22b1.jpg?crop=center&height=2401&v=1735646120&width=2401","https://frontechonline.com/cdn/shop/files/5_68ed7532-4de6-4d9e-8196-2c772536a712.jpg?crop=center&height=2401&v=1735646120&width=2401","https://frontechonline.com/cdn/shop/files/6_65ee332d-6add-497f-b421-2bf5ee366772.jpg?crop=center&height=2401&v=1735646120&width=2401"],
                 officialUrl: "https://frontechonline.com/products/ups-electra-plus-600va-360w-uninterrupted-power-supply-system",
                 description: "Frontech Electra Plus 600VA/360W UPS for desktop and home/office electronics, with LED status indication and power backup protection.",
                 specs: {"Capacity":"600VA / 360W","Battery":"12V lead-acid maintenance-free battery","Output Waveform":"Simulated sine wave","Output Sockets":"3","Transfer Time":"Approx. 4–8 ms (listed variant)","Protection":"Overload, overcharge and discharge protection","Warranty":"2 years UPS / 1 year battery (Frontech policy)"}
