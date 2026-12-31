@@ -1008,3 +1008,74 @@ def test_gemini_retries_transient_503_before_success(monkeypatch):
     assert result == "DTS AI response"
     assert len(calls) == 3
     assert all(call["timeout"] <= dts_app.AI_PROVIDER_TIMEOUT_SECONDS for call in calls)
+
+
+
+def test_live_catalogue_context_includes_current_product_brand_price_and_stock():
+    catalogue = dts_app._sanitize_client_catalogue([{
+        "name": "Frontech 19-inch LED Monitor",
+        "brand": "Frontech",
+        "category": "IT Asset",
+        "price": "₹2,500",
+        "stock": "Available on Request",
+        "specs": {"Display size": "19 inch", "Ports": "HDMI + VGA"},
+        "image": "https://example.invalid/large-image.jpg",
+    }])
+    prompt = dts_app._catalogue_system_instruction(catalogue)
+
+    assert "Frontech 19-inch LED Monitor" in prompt
+    assert "₹2,500" in prompt
+    assert "Available on Request" in prompt
+    assert "example.invalid" not in prompt
+    assert "override any abbreviated or older product examples" in prompt
+
+
+def test_live_catalogue_reply_does_not_misstate_listed_frontech_monitor():
+    catalogue = dts_app._sanitize_client_catalogue([{
+        "name": "Frontech 19-inch LED Monitor",
+        "brand": "Frontech",
+        "category": "IT Asset",
+        "price": "₹2,500",
+        "stock": "Available on Request",
+        "specs": {"Display size": "19 inch", "Ports": "HDMI + VGA"},
+    }])
+
+    reply = dts_app._deterministic_live_catalogue_reply(
+        "Frontech 19 inch monitor available hai kya?", catalogue
+    )
+
+    assert reply is not None
+    assert "Frontech 19-inch LED Monitor" in reply
+    assert "₹2,500" in reply
+    assert "Available on Request" in reply
+    assert "live stock guarantee nahi" in reply
+
+
+def test_live_catalogue_reply_includes_specs_when_customer_asks_details():
+    catalogue = dts_app._sanitize_client_catalogue([{
+        "name": "Frontech 19-inch LED Monitor",
+        "brand": "Frontech",
+        "price": "₹2,500",
+        "stock": "Available on Request",
+        "specs": {"Display size": "19 inch", "Ports": "HDMI + VGA"},
+    }])
+
+    reply = dts_app._deterministic_live_catalogue_reply(
+        "Frontech monitor ke specs aur ports batao", catalogue
+    )
+
+    assert reply is not None
+    assert "HDMI + VGA" in reply
+
+
+def test_unlisted_product_is_not_claimed_as_available_by_catalogue_matcher():
+    catalogue = dts_app._sanitize_client_catalogue([{
+        "name": "Frontech 19-inch LED Monitor",
+        "brand": "Frontech",
+        "price": "₹2,500",
+        "stock": "Available on Request",
+    }])
+
+    assert dts_app._deterministic_live_catalogue_reply(
+        "Hikvision 4MP camera available hai kya?", catalogue
+    ) is None
