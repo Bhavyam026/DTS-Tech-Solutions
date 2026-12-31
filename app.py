@@ -1812,6 +1812,48 @@ def _deterministic_live_catalogue_reply(latest_message, catalogue):
     return reply
 
 
+def _deterministic_unlisted_brand_reply(latest_message, catalogue):
+    """Offer cautious sourcing guidance when a customer names a brand absent from the live catalogue."""
+    if not catalogue:
+        return None
+    folded = _normalize_customer_text(_clean_text(latest_message, MAX_MESSAGE_CHARS))
+    product_intent = bool(re.search(
+        r"\b(?:chahiye|chiye|need|want|available|availability|stock|price|cost|rate|order|arrange|"
+        r"milega|milta|catalogue|catalog|listed|hai|hain)\b", folded, re.I
+    ))
+    if not product_intent:
+        return None
+    known_brands = [
+        ("CP Plus", r"\bcp\s*\+?\s*plus\b"),
+        ("Hikvision", r"\bhikvision\b"),
+        ("Dahua", r"\bdahua\b"),
+        ("TP-Link", r"\btp[ -]?link\b"),
+        ("Dell", r"\bdell\b"),
+        ("HP", r"\bhp\b"),
+        ("Lenovo", r"\blenovo\b"),
+        ("Acer", r"\bacer\b"),
+        ("Samsung", r"\bsamsung\b"),
+        ("LG", r"\blg\b"),
+        ("Zebronics", r"\bzebronics\b"),
+        ("D-Link", r"\bd[ -]?link\b"),
+        ("Netgear", r"\bnetgear\b"),
+        ("Cisco", r"\bcisco\b"),
+        ("Frontech", r"\bfrontech\b"),
+    ]
+    for brand, pattern in known_brands:
+        if not re.search(pattern, folded, re.I):
+            continue
+        listed_brands = " ".join(str(item.get("brand", "")) for item in catalogue).casefold()
+        if brand.casefold() in listed_brands:
+            return None
+        return (
+            f"Ji, **{brand}** brand ka requested product DTS ke current online catalogue mein listed nahi dikh raha. "
+            "Lekin DTS team se supplier sourcing ya special-order ki possibility check karne ke liye enquiry kar sakte hain. "
+            "Abhi availability, price ya delivery confirm nahi hai. Aapko exact model aur kitni quantity chahiye?"
+        )
+    return None
+
+
 def _deterministic_catalog_reply(latest_message, user_messages):
     """Answer common catalogue and technical questions without relying on model memory."""
     latest = _clean_text(latest_message, MAX_MESSAGE_CHARS)
@@ -2960,6 +3002,14 @@ def chat_api():
 
         # Product education/availability questions must be answered before asking quantity.
         live_catalogue_reply = _deterministic_live_catalogue_reply(latest_message, catalogue)
+        unlisted_brand_reply = _deterministic_unlisted_brand_reply(latest_message, catalogue)
+        if unlisted_brand_reply:
+            session["history"].append({"role": "user", "content": latest_message})
+            session["history"].append({"role": "assistant", "content": unlisted_brand_reply})
+            session["history"] = session["history"][-MAX_STORED_TURNS:]
+            session["updated_at"] = time.time()
+            return _json_response(unlisted_brand_reply, session["state"], session.get("summary"))
+
         if live_catalogue_reply:
             session["history"].append({"role": "user", "content": latest_message})
             session["history"].append({"role": "assistant", "content": live_catalogue_reply})
