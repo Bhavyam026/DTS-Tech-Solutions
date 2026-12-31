@@ -836,8 +836,8 @@
                 image: "https://cdn.moglix.com/p/Xsqz3r30ZtIgQ.jpg",
                 thumbnails: ["https://cdn.moglix.com/p/Xsqz3r30ZtIgQ.jpg"],
                 officialUrl: "https://hoc-technologies.com/product/cctv-cable-31-outdoor-90m-pragati/",
-                description: "Official HOC catalogue product. Exact specification, availability and quotation can be confirmed by DTS.",
-                specs: { "Brand": "HOC", "Model": "PRAGATI", "Source": "Official manufacturer catalogue" }
+                description: "HOC PRAGATI CCTV 3+1 outdoor cable supplied in a 90-meter length. Confirm conductor construction and exact technical details against the supplied batch before installation.",
+                specs: { "Brand": "HOC", "Model": "PRAGATI", "Cable": "CCTV 3+1", "Installation": "Outdoor", "Length": "90 Meters", "Conductor details": "Confirm exact conductor/gauge with manufacturer" }
             },
             {
                 id: 2020,
@@ -851,8 +851,8 @@
                 image: "https://services.ibo.com/media/v1/products/images/f9067d5d-aa0f-4ef3-a7ca-73aa20ad9bae/cctv-cable-31-90m-1.jpeg",
                 thumbnails: ["https://services.ibo.com/media/v1/products/images/f9067d5d-aa0f-4ef3-a7ca-73aa20ad9bae/cctv-cable-31-90m-1.jpeg"],
                 officialUrl: "https://hoc-technologies.com/product/cctv-cable-31-indoor-90m-prahaar/",
-                description: "Official HOC catalogue product. Exact specification, availability and quotation can be confirmed by DTS.",
-                specs: { "Brand": "HOC", "Model": "PRAHAAR", "Source": "Official manufacturer catalogue" }
+                description: "HOC PRAHAAR CCTV 3+1 indoor cable supplied in a 90-meter length. Confirm conductor construction and exact technical details against the supplied batch before installation.",
+                specs: { "Brand": "HOC", "Model": "PRAHAAR", "Cable": "CCTV 3+1", "Installation": "Indoor", "Length": "90 Meters", "Conductor details": "Confirm exact conductor/gauge with manufacturer" }
             },
             {
                 id: 2021,
@@ -866,8 +866,8 @@
                 image: "https://cdn2.zohoecommerce.com/product-images/Cat%2B6%2BCable%2C%2BArmored%2BCable.webp/453927000083858202/600x600?storefront_domain=www.pinekart.com",
                 thumbnails: ["https://cdn2.zohoecommerce.com/product-images/Cat%2B6%2BCable%2C%2BArmored%2BCable.webp/453927000083858202/600x600?storefront_domain=www.pinekart.com"],
                 officialUrl: "https://hoc-technologies.com/product/cat6-305m-armoured-cable-23awg-c651armbrahmos/",
-                description: "Official HOC catalogue product. Exact specification, availability and quotation can be confirmed by DTS.",
-                specs: { "Brand": "HOC", "Model": "C651ARM", "Source": "Official manufacturer catalogue" }
+                description: "HOC BRAHMOS CAT6 armoured LAN cable for demanding infrastructure routes, with pure-copper conductors and aluminium armouring.",
+                specs: { "Brand": "HOC", "Model": "C651ARM (BRAHMOS)", "Cable": "CAT6 Armoured", "Length": "305 Meters", "Conductor": "23 AWG Pure Copper", "Bandwidth": "250 MHz", "Data rate": "Up to 1 Gbps", "Insulation": "HDPE", "Sheath": "Dual PVC", "Armouring": "Aluminium" }
             },
             {
                 id: 2022,
@@ -881,8 +881,8 @@
                 image: "https://itcare.com/cdn/shop/files/cat-box-2.jpg?v=1713370312",
                 thumbnails: ["https://itcare.com/cdn/shop/files/cat-box-2.jpg?v=1713370312"],
                 officialUrl: "https://hoc-technologies.com/product/cat6-305m-pure-copper-outdoor-0-51mm-c651prithvi/",
-                description: "Official HOC catalogue product. Exact specification, availability and quotation can be confirmed by DTS.",
-                specs: { "Brand": "HOC", "Model": "C651", "Source": "Official manufacturer catalogue" }
+                description: "HOC PRITHVI CAT6 outdoor pure-copper cable with a dual PVC/LDPE jacket for UV- and moisture-exposed installations.",
+                specs: { "Brand": "HOC", "Model": "C651 (PRITHVI)", "Cable": "CAT6 Outdoor", "Length": "305 Meters", "Conductor": "24 AWG Solid EC-grade Pure Copper (0.51 mm)", "Bandwidth": "250 MHz", "Data rate": "Up to 1 Gbps", "Insulation": "HDPE", "Jacket": "Inner PVC + outer LDPE", "Protection": "UV and moisture resistant" }
             },
             {
                 id: 2023,
@@ -896,8 +896,8 @@
                 image: "https://itcare.com/cdn/shop/files/cat-box-2.jpg?v=1713370312",
                 thumbnails: ["https://itcare.com/cdn/shop/files/cat-box-2.jpg?v=1713370312"],
                 officialUrl: "https://hoc-technologies.com/product/cat6-305m-pure-copper-0-51mm-cat6nirbhay/",
-                description: "Official HOC catalogue product. Exact specification, availability and quotation can be confirmed by DTS.",
-                specs: { "Brand": "HOC", "Model": "CAT6-NIRBHAY", "Source": "Official manufacturer catalogue" }
+                description: "HOC NIRBHAY CAT6 indoor pure-copper LAN cable for office, CCTV and structured-network installations.",
+                specs: { "Brand": "HOC", "Model": "CAT6 (NIRBHAY)", "Cable": "CAT6 Indoor", "Length": "305 Meters", "Conductor": "24 AWG Pure Copper (0.51 mm)", "Bandwidth": "250 MHz", "Data rate": "Up to 1 Gbps", "Insulation": "HDPE", "Jacket": "PVC" }
             },
             {
                 id: 2024,
@@ -911,8 +911,8 @@
                 image: "https://www.bonelinks.com/wp-content/uploads/2023/08/data-center-cabling.jpg",
                 thumbnails: ["https://www.bonelinks.com/wp-content/uploads/2023/08/data-center-cabling.jpg"],
                 officialUrl: "https://hoc-technologies.com/product/cat6-m-copper-305m-sftp-outdoor-cable-cat6-sftp-m-cu/",
-                description: "Official HOC catalogue product. Exact specification, availability and quotation can be confirmed by DTS.",
-                specs: { "Brand": "HOC", "Model": "CAT6-SFTP-M-CU", "Source": "Official manufacturer catalogue" }
+                description: "HOC CAT6 SFTP M-Copper outdoor cable with foil and braided shielding for improved noise protection in CCTV and network installations.",
+                specs: { "Brand": "HOC", "Model": "CAT6 SFTP M-CU", "Cable": "CAT6 SFTP Outdoor", "Length": "305 Meters wooden drum", "Conductor": "23 AWG, 0.57 mm M-Copper (CCA)", "Shielding": "Aluminium foil + braided CCAM shield", "Insulation": "HDPE", "Jacket": "LSZH", "Standards": "ANSI/EIA-568C.2, IEC 61156, ISO/IEC 11801", "Network support": "1000BASE-T and 10Gb Ethernet applications", "Impedance": "100 ± 15 Ω", "NVP": "65%" }
             },
             {
                 id: 2025,
@@ -926,8 +926,8 @@
                 image: "https://www.bonelinks.com/wp-content/uploads/2023/08/data-center-cabling.jpg",
                 thumbnails: ["https://www.bonelinks.com/wp-content/uploads/2023/08/data-center-cabling.jpg"],
                 officialUrl: "https://hoc-technologies.com/product/cat6-m-copper-305m-ftp-outdoor-cable-cat6-ftp-m-cu/",
-                description: "Official HOC catalogue product. Exact specification, availability and quotation can be confirmed by DTS.",
-                specs: { "Brand": "HOC", "Model": "CAT6-FTP-M-CU", "Source": "Official manufacturer catalogue" }
+                description: "HOC CAT6 FTP M-Copper outdoor cable with aluminium-foil shielding for CCTV, backbone and outdoor LAN routes.",
+                specs: { "Brand": "HOC", "Model": "CAT6 FTP M-CU", "Cable": "CAT6 FTP Outdoor", "Length": "305 Meters", "Conductor": "23 AWG M-Copper (CCA)", "Shielding": "Aluminium foil", "Insulation": "HDPE", "Jacket": "LSZH", "Standards": "ANSI/EIA-568C.2 and ISO/IEC 11801", "Network support": "Gigabit and up to 10Gb Ethernet applications" }
             },
             {
                 id: 2026,
@@ -941,8 +941,8 @@
                 image: "https://www.starakim.com/-22263-12-B.webp",
                 thumbnails: ["https://www.starakim.com/-22263-12-B.webp"],
                 officialUrl: "https://hoc-technologies.com/product/cat6-m-copper-305m-utp-outdoor-double-coated-cat6-305m-m-cu/",
-                description: "Official HOC catalogue product. Exact specification, availability and quotation can be confirmed by DTS.",
-                specs: { "Brand": "HOC", "Model": "CAT6-305M-M-CU-OUT", "Source": "Official manufacturer catalogue" }
+                description: "HOC CAT6 UTP M-Copper outdoor cable with a double-coated jacket for outdoor CCTV, broadband and commercial networking.",
+                specs: { "Brand": "HOC", "Model": "CAT6 305M M-CU Outdoor", "Cable": "CAT6 UTP Outdoor double-coated", "Length": "305 Meters wooden drum", "Conductor": "23 AWG M-Copper", "Insulation": "HDPE", "Jacket": "Dual PVC layers with LSZH outer jacket", "Protection": "UV and moisture resistant", "Network support": "Gigabit and 10Gb Ethernet applications" }
             },
             {
                 id: 2027,
@@ -956,8 +956,8 @@
                 image: "https://www.starakim.com/-22263-12-B.webp",
                 thumbnails: ["https://www.starakim.com/-22263-12-B.webp"],
                 officialUrl: "https://hoc-technologies.com/product/cat6-m-copper-305m-cable-cat6-305m-m-cu/",
-                description: "Official HOC catalogue product. Exact specification, availability and quotation can be confirmed by DTS.",
-                specs: { "Brand": "HOC", "Model": "CAT6-305M-M-CU", "Source": "Official manufacturer catalogue" }
+                description: "HOC CAT6 UTP M-Copper indoor cable for structured LAN installations in homes, offices and commercial buildings.",
+                specs: { "Brand": "HOC", "Model": "CAT6 305M M-CU Indoor", "Cable": "CAT6 UTP Indoor", "Length": "305 Meters (also listed in 100m coil)", "Conductor": "23 AWG, 0.57 mm M-Copper (CCA)", "Insulation": "HDPE", "Jacket": "LSZH", "Standards": "ANSI/EIA-568C.2 and ISO/IEC 11801 Class EA", "Network support": "1000BASE-T and 10Gb Ethernet in supported environments", "Impedance": "100 ± 11.5 Ω", "NVP": "65%" }
             },
             {
                 id: 2028,
@@ -971,8 +971,8 @@
                 image: "https://i.ebayimg.com/images/g/UxcAAOSwfX9gpVAK/s-l1200.jpg",
                 thumbnails: ["https://i.ebayimg.com/images/g/UxcAAOSwfX9gpVAK/s-l1200.jpg"],
                 officialUrl: "https://hoc-technologies.com/product/pure-copper-cat6-patch-cord-hp6c/",
-                description: "Official HOC catalogue product. Exact specification, availability and quotation can be confirmed by DTS.",
-                specs: { "Brand": "HOC", "Model": "HP6C", "Source": "Official manufacturer catalogue" }
+                description: "HOC HP6C pure-copper CAT6 patch cord with gold-plated RJ45 connectors for high-speed Ethernet connections.",
+                specs: { "Brand": "HOC", "Model": "HP6C", "Cable": "CAT6 Ethernet patch cord", "Conductor": "100% Pure Copper", "Connector": "Gold-plated RJ45", "Network support": "10 Gigabit Ethernet", "Available lengths": "0.6m to 16m", "Warranty": "1 Year" }
             },
             {
                 id: 2029,
@@ -986,8 +986,8 @@
                 image: "https://i.ebayimg.com/images/g/UxcAAOSwfX9gpVAK/s-l1200.jpg",
                 thumbnails: ["https://i.ebayimg.com/images/g/UxcAAOSwfX9gpVAK/s-l1200.jpg"],
                 officialUrl: "https://hoc-technologies.com/product/m-copper-cat6-patch-cord-flexible-hp6/",
-                description: "Official HOC catalogue product. Exact specification, availability and quotation can be confirmed by DTS.",
-                specs: { "Brand": "HOC", "Model": "HP6", "Source": "Official manufacturer catalogue" }
+                description: "HOC HP6 flexible M-Copper CAT6 patch cord for Gigabit Ethernet connections, available in multiple colours and lengths.",
+                specs: { "Brand": "HOC", "Model": "HP6", "Cable": "CAT6 M-Copper Ethernet patch cord", "Network support": "Gigabit Ethernet (1G)", "Connector": "Gold-plated RJ45", "Available colours": "Grey, Yellow, Blue", "Available lengths": "0.6m to 16m", "Warranty": "1 Year" }
             },
             {
                 id: 2030,
