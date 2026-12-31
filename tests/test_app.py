@@ -1109,3 +1109,20 @@ def test_brand_already_in_live_catalogue_is_not_marked_unlisted():
     assert dts_app._deterministic_unlisted_brand_reply(
         "Frontech monitor chahiye", catalogue
     ) is None
+
+
+
+def test_newly_mentioned_brand_is_routed_to_sourcing_check():
+    catalogue = dts_app._sanitize_client_catalogue([{
+        "name": "Prizor 4MP Outdoor IP Camera",
+        "brand": "Prizor",
+    }])
+
+    reply = dts_app._deterministic_unlisted_brand_reply(
+        "ZKTeco biometric access control chahiye", catalogue
+    )
+
+    assert reply is not None
+    assert "ZKTeco" in reply
+    assert "sourcing" in reply.casefold()
+    assert "availability, price ya delivery confirm nahi" in reply
