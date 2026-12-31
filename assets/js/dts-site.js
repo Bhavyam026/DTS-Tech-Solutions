@@ -4689,6 +4689,19 @@ Thank you.`;
                         body: JSON.stringify({
                             messages: [{ role: 'user', content: message }],
                             session_id: aiSessionId,
+                            // Send only factual catalogue fields; images and gallery URLs are unnecessary for chat.
+                            catalogue: products.map(function(product) {
+                                return {
+                                    name: product.name || '',
+                                    brand: product.brand || '',
+                                    category: product.category || '',
+                                    sku: product.sku || '',
+                                    price: product.price || '',
+                                    stock: product.stock || '',
+                                    description: product.description || '',
+                                    specs: product.specs || {}
+                                };
+                            })
                         })
                     }
                 );
