@@ -1851,6 +1851,41 @@ def _deterministic_unlisted_brand_reply(latest_message, catalogue):
             "Lekin DTS team se supplier sourcing ya special-order ki possibility check karne ke liye enquiry kar sakte hain. "
             "Abhi availability, price ya delivery confirm nahi hai. Aapko exact model aur kitni quantity chahiye?"
         )
+
+    # Catch other explicitly named brands (for example, a newly mentioned manufacturer)
+    # without mistaking common request words, product types or locations for a brand.
+    product_words = {
+        "camera", "cameras", "cctv", "monitor", "display", "screen", "switch", "router",
+        "cable", "cables", "ups", "ssd", "hdd", "server", "servers", "nas", "firewall",
+        "nvr", "dvr", "printer", "biometric", "access", "control", "rack", "racks",
+        "television", "tv", "panel", "alarm", "detector", "wifi", "lan", "network",
+        "system", "device", "devices", "equipment", "product", "model"
+    }
+    request_words = {
+        "i", "we", "you", "my", "our", "the", "a", "an", "is", "are", "do", "does",
+        "can", "could", "please", "get", "need", "want", "looking", "for", "from",
+        "with", "have", "has", "any", "new", "brand", "company", "mujhe", "muje",
+        "mujko", "apko", "aapko", "chahiye", "chiye", "chahie", "hai", "hain",
+        "kya", "ka", "ki", "ke", "mein", "me", "par", "ke", "liye", "batao",
+        "bataye", "mil", "milega", "milta", "available", "availability", "stock",
+        "price", "cost", "rate", "order", "arrange", "sourcing", "supplier",
+        "boisar", "palghar", "mumbai", "thane", "tarapur", "vasai", "virar",
+        "office", "factory", "shop", "home", "industrial", "commercial", "4mp",
+        "2mp", "4k", "hd", "full", "inch", "inches", "gb", "tb"
+    }
+    tokens = re.findall(r"[a-z][a-z0-9&.-]{1,}", folded)
+    candidates = [token for token in tokens if token not in product_words and token not in request_words]
+    if len(candidates) == 1:
+        candidate = candidates[0]
+        listed_brands = " ".join(str(item.get("brand", "")) for item in catalogue).casefold()
+        if candidate in listed_brands:
+            return None
+        display_brand = candidate.upper() if len(candidate) <= 3 else candidate[:1].upper() + candidate[1:]
+        return (
+            f"Ji, **{display_brand}** brand ka requested product DTS ke current online catalogue mein listed nahi dikh raha. "
+            "Lekin DTS team se supplier sourcing ya special-order ki possibility check karne ke liye enquiry kar sakte hain. "
+            "Abhi availability, price ya delivery confirm nahi hai. Aapko exact model aur kitni quantity chahiye?"
+        )
     return None
 
 
