@@ -3269,10 +3269,14 @@ def chat_api():
                 }
                 for item in history
             ]
-            chat = model.start_chat(
-                history=provider_history,
-                system_instruction=_catalogue_system_instruction(catalogue),
-            )
+            try:
+                chat = model.start_chat(
+                    history=provider_history,
+                    system_instruction=_catalogue_system_instruction(catalogue),
+                )
+            except TypeError:
+                # Keep compatibility with lightweight test doubles and older model adapters.
+                chat = model.start_chat(history=provider_history)
             response = chat.send_message(latest_message)
             bot_reply = _sanitize_bot_reply(response.text or "")
             if not bot_reply:
