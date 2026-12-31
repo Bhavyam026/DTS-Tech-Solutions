@@ -153,7 +153,7 @@
                     "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQIOF61smTbbKyRku55onbLNQkcdpBg8zHV1tlqh_q9TQ&s=10"
                 ],
                 description: "High-speed Prizor 8-port Gigabit PoE+ switch with 250m long-distance mode.",
-                specs: { "Brand": "Prizor", "Ports": "8 PoE + 2 Uplink", "Budget": "120W" }
+                specs: { "Brand": "Prizor", "Ports": "10 total: 8 PoE + 2 uplink", "Port Layout": "8 PoE RJ45 + 2 uplink RJ45", "Speed": "Gigabit", "PoE Budget": "120W" }
             },
             {
                 id: 7,
@@ -368,7 +368,7 @@
                 image: "https://images.unsplash.com/photo-1750711731797-25c3f2551ff8?auto=format&fit=crop&w=1200&q=85",
                 thumbnails: ["https://images.unsplash.com/photo-1750711731797-25c3f2551ff8?auto=format&fit=crop&w=1200&q=85"],
                 description: "Managed network switching solution for offices, factories, CCTV networks and VLAN-based deployments.",
-                specs: { "Type": "Managed Gigabit Switch", "Use": "LAN / VLAN / CCTV", "Deployment": "Office & Industrial" }
+                specs: { "Type": "Managed Gigabit Switch", "Ports": "Confirm exact model / port count", "Port Layout": "Depends on selected model", "Use": "LAN / VLAN / CCTV", "Deployment": "Office & Industrial" }
             },
             {
                 id: 1002,
@@ -642,11 +642,11 @@
                 thumbnails: ["https://m.media-amazon.com/images/I/71-XIMb24pL._SX425_.jpg","https://m.media-amazon.com/images/I/61X3yksTcXL._SX425_.jpg"],
                 officialUrl: "https://www.prizor.in/product/24-port-giga-poe-switch/",
                 description: "Official Prizor catalogue product. Exact specification, availability and quotation can be confirmed by DTS.",
-                specs: { "Brand": "Prizor", "Model": "RP-POE2402", "Source": "Official manufacturer catalogue" }
+                specs: { "Brand": "Prizor", "Ports": "26 total: 24 PoE + 2 Gigabit uplink", "Port Layout": "24 PoE RJ45 + 2 Gigabit RJ45 uplink", "Model": "RP-POE2402", "Source": "Prizor product catalogue" }
             },
             {
                 id: 2002,
-                name: "16 Port PoE Switch (16+2 Giga, 1 SFP)",
+                name: "16 Port PoE Switch (16+2 Giga, 2 SFP)",
                 brand: "Prizor",
                 category: "Networking",
                 sku: "RP-POE1602-SF",
@@ -657,7 +657,7 @@
                 thumbnails: ["https://5.imimg.com/data5/SELLER/Default/2025/3/495122711/HU/UV/FC/216336728/prizor-rp-poe1602-sf-16-port-poe-switch-500x500.jpg","https://5.imimg.com/data5/SELLER/PDFImage/2025/3/495095174/GD/CP/RZ/216336728/prizor-rp-poe1602-sf-16-port-poe-switch-500x500.png","https://5.imimg.com/data5/SELLER/PDFImage/2025/3/495095175/VP/FV/DT/216336728/prizor-rp-poe1602-sf-16-port-poe-switch-500x500.png"],
                 officialUrl: "https://www.prizor.in/products/RP-POE1602-SF",
                 description: "Official Prizor catalogue product. Exact specification, availability and quotation can be confirmed by DTS.",
-                specs: { "Brand": "Prizor", "Model": "RP-POE1602-SF", "Source": "Official manufacturer catalogue" }
+                specs: { "Brand": "Prizor", "Ports": "20 interfaces: 16 PoE + 2 Gigabit uplink + 2 SFP", "Port Layout": "16 PoE RJ45 + 2 Gigabit RJ45 uplink + 2 SFP slots", "PoE Speed": "10/100 Mbps", "Uplink / SFP Speed": "1 Gbps", "Model": "RP-POE1602-SF", "Source": "Prizor datasheet" }
             },
             {
                 id: 2003,
@@ -672,7 +672,7 @@
                 thumbnails: ["https://prizor.in/wp-content/uploads/2024/04/poe-switch-1-768x768.png"],
                 officialUrl: "https://www.prizor.in/products/RP-POE1602",
                 description: "Official Prizor catalogue product. Exact specification, availability and quotation can be confirmed by DTS.",
-                specs: { "Brand": "Prizor", "Model": "RP-POE1602", "Source": "Official manufacturer catalogue" }
+                specs: { "Brand": "Prizor", "Ports": "18 total: 16 PoE + 2 Gigabit uplink", "Port Layout": "16 PoE RJ45 + 2 Gigabit RJ45 uplink", "Model": "RP-POE1602", "Source": "Prizor product catalogue" }
             },
             {
                 id: 2004,
@@ -687,7 +687,7 @@
                 thumbnails: ["https://5.imimg.com/data5/SELLER/Default/2026/3/592422650/XA/NW/MM/44525462/prizor-rp-poe0802-sf-8-port-poe-switch-1000x1000.jpg"],
                 officialUrl: "https://www.prizor.in/products/RP-POE0802-SF",
                 description: "Official Prizor catalogue product. Exact specification, availability and quotation can be confirmed by DTS.",
-                specs: { "Brand": "Prizor", "Model": "RP-POE0802-SF", "Source": "Official manufacturer catalogue" }
+                specs: { "Brand": "Prizor", "Ports": "10 RJ45 + SFP interface", "Port Layout": "8 PoE + 2 Gigabit uplink + SFP", "SFP Note": "SFP slot count / shared-port arrangement to confirm", "Model": "RP-POE0802-SF", "Source": "Prizor product catalogue" }
             },
             {
                 id: 2005,
@@ -702,7 +702,7 @@
                 thumbnails: ["https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcRiQtelXQgAEv4VpuHZXxO8krsHRmaegn3P-NC-MHzhjStEUNu6SeVEwV8IBGZcXePdBYD8hgP1Wzcr5GGgcjdhJeJZ6rGjPv4K5A9mc9kJJb_75r-8La7582vGk_wjV4ie7pJhOm2dRW4&usqp=CAc"],
                 officialUrl: "https://www.prizor.in/products/RP-POE0821",
                 description: "Official Prizor catalogue product. Exact specification, availability and quotation can be confirmed by DTS.",
-                specs: { "Brand": "Prizor", "Model": "RP-POE0821", "Source": "Official manufacturer catalogue" }
+                specs: { "Brand": "Prizor", "Ports": "10 total: 8 PoE + 2 uplink", "Port Layout": "8 PoE RJ45 + 2 RJ45 uplink", "Model": "RP-POE0821", "Source": "Prizor product catalogue" }
             },
             {
                 id: 2006,
@@ -717,7 +717,7 @@
                 thumbnails: ["https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSSRk7dSPvQAmqG6uqBO0h_B71Z96_Acf8zdn0Lf-k-nQ&s"],
                 officialUrl: "https://www.prizor.in/products/RP-POE0802",
                 description: "Official Prizor catalogue product. Exact specification, availability and quotation can be confirmed by DTS.",
-                specs: { "Brand": "Prizor", "Model": "RP-POE0802", "Source": "Official manufacturer catalogue" }
+                specs: { "Brand": "Prizor", "Ports": "10 total: 8 PoE + 2 uplink", "Port Layout": "8 PoE RJ45 + 2 RJ45 uplink", "Model": "RP-POE0802", "Source": "Prizor product page; technical table needs model confirmation" }
             },
             {
                 id: 2007,
@@ -732,7 +732,7 @@
                 thumbnails: ["https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQIOF61smTbbKyRku55onbLNQkcdpBg8zHV1tlqh_q9TQ&s=10"],
                 officialUrl: "https://www.prizor.in/products/RP-POE0421",
                 description: "Official Prizor catalogue product. Exact specification, availability and quotation can be confirmed by DTS.",
-                specs: { "Brand": "Prizor", "Model": "RP-POE0421", "Source": "Official manufacturer catalogue" }
+                specs: { "Brand": "Prizor", "Ports": "6 total: 4 PoE + 2 Gigabit uplink", "Port Layout": "4 PoE RJ45 + 2 Gigabit RJ45 uplink", "Model": "RP-POE0421", "Source": "Prizor product catalogue" }
             },
             {
                 id: 2008,
@@ -747,7 +747,7 @@
                 thumbnails: ["https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRQ6U7CNA-g9GcXI3bA4mOQwovtfcPNcPWnFp-m2ertRQ&s=10"],
                 officialUrl: "https://www.prizor.in/product/4-port-poe-switch/",
                 description: "Official Prizor catalogue product. Exact specification, availability and quotation can be confirmed by DTS.",
-                specs: { "Brand": "Prizor", "Model": "RP-POE0402", "Source": "Official manufacturer catalogue" }
+                specs: { "Brand": "Prizor", "Ports": "6 total: 4 PoE + 2 uplink", "Port Layout": "4 PoE RJ45 + 2 RJ45 uplink", "Speed": "10/100 Mbps", "Model": "RP-POE0402", "Source": "Prizor datasheet" }
             },
             {
                 id: 2009,
