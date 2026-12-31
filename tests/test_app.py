@@ -1079,3 +1079,33 @@ def test_unlisted_product_is_not_claimed_as_available_by_catalogue_matcher():
     assert dts_app._deterministic_live_catalogue_reply(
         "Hikvision 4MP camera available hai kya?", catalogue
     ) is None
+
+
+
+def test_unlisted_brand_request_offers_sourcing_without_claiming_stock():
+    catalogue = dts_app._sanitize_client_catalogue([{
+        "name": "Prizor 4MP Outdoor IP Camera",
+        "brand": "Prizor",
+        "stock": "In Stock",
+    }])
+
+    reply = dts_app._deterministic_unlisted_brand_reply(
+        "CP Plus CCTV camera chahiye, mil jayega kya?", catalogue
+    )
+
+    assert reply is not None
+    assert "CP Plus" in reply
+    assert "sourcing" in reply.casefold()
+    assert "availability, price ya delivery confirm nahi" in reply
+
+
+def test_brand_already_in_live_catalogue_is_not_marked_unlisted():
+    catalogue = dts_app._sanitize_client_catalogue([{
+        "name": "Frontech 19-inch LED Monitor",
+        "brand": "Frontech",
+        "stock": "Available on Request",
+    }])
+
+    assert dts_app._deterministic_unlisted_brand_reply(
+        "Frontech monitor chahiye", catalogue
+    ) is None
