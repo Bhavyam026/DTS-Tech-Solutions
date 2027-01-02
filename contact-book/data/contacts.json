@@ -91,13 +91,13 @@
   },
   {
     "name": "DIGIMRO DISTRIBUTION INDIA P",
-    "gst": "06AAJCD4178J1Z5",
-    "address": "5th Floor, Plot No. 18, Sector 44, Gurugram, PIN - 122003, Haryana, India",
     "type": "Supplier",
-    "category": "PTZ Cameras CCTV Supplier",
+    "category": "CCTV Supplier",
+    "gst": "06AAJCD4178J1Z5",
     "person": "",
     "phone": "7678615745",
-    "email": ""
+    "email": "",
+    "address": "5th Floor, Plot No. 18, Sector 44, Gurugram, PIN - 122003, Haryana, India"
   },
   {
     "name": "DIGIMRO DISTRIBUTION PVT LTD",
